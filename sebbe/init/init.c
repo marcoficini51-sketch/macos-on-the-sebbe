@@ -87,10 +87,20 @@ int main(void) {
 	if (mount(dev, "/data", "ext4", 0, NULL) && mount(dev, "/data", "f2fs", 0, NULL))
 		to_fastboot("cannot mount userdata (ext4/f2fs)");
 
+	// xnuhost wants many mappings; as PID 1 we are root and may raise it
+	int fd = open("/proc/sys/vm/max_map_count", O_WRONLY);
+	if (fd >= 0) { write(fd, "1048576", 7); close(fd); }
+	mkdir("/data/macos/session", 0700);
+	// mtkfb has no DRM/KMS: frames go through shm to our fbdev helper (sebbe/fbdisplay)
+	if (fork() == 0) {
+		char *fa[] = { "/data/macos/bin/fbdisplay", "/data/macos/session", "/dev/graphics/fb0", NULL };
+		execv(fa[0], fa);
+		_exit(1);
+	}
 	char *argv[] = { "/data/macos/bin/xnuhost",
 		"--image", "/data/macos/image", "--runtime", "/data/macos",
 		"--session", "/data/macos/session", "--data", "/data/macos/data",
-		"--mode", "takeover", "--display", "drm", "--gpu", "2d",
+		"--mode", "takeover", "--display", "shm", "--gpu", "2d",
 		"--cpus", "8", "--ram", "auto", "--hw-backend", "treble",
 		"--config", "/data/macos/sebbe.conf", NULL };
 	char *envp[] = { "PATH=/data/macos/bin", "ONEIOS_THERMAL_CAP=0", NULL };
