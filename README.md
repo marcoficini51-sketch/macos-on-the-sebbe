@@ -122,3 +122,5 @@ Next: the real `a64 lower --out` (writes a ~7 GB copy to L:) and `a64 verify`.
 Report: `sebbe/reports/a64-lower-macos-27.3.txt`. The OS volume (`141-78788-086`, 14.4 GB, raw APFS `NXSB`) is decrypted and
 readable without mount: it holds `/System/Library/CoreServices/{Finder,Dock,loginwindow}.app`. Both images are already in the OneiOS image
 format (raw APFS = `os.img` / `systemos.img`, docs/image-format.md).
+
+- `a64 verify` interrupted: it needs >9 GB of RAM (both caches in memory) and C: is full (Windows pagefile). Rerun it when C: has room.
