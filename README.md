@@ -105,3 +105,12 @@ sysctls, macOS commpage), to be covered by the VMAPPLE profile or by stubs in th
 - `oneios-tool image apfs-ls/apfs-copy` (via `sebbe/tools/oneios-tool.sh`) reads APFS without apfs-fuse.
 - SystemOS cryptex (`141-78703-088`, 2.9 GB): dyld cache `dyld_shared_cache_arm64e` + about 40 subcaches (about 3.5 GB).
 - **Warning**: `ipsw extract` without TMPDIR writes the dmgs into WSL's /tmp (vhdx on C:): always use `TMPDIR=/mnt/l/...`.
+
+### Result: the macOS 27.3 dyld cache can be lowered to ARMv8.0 (plan, 2026-12-16 21:40)
+
+`oneios-tool a64 lower --plan` on the arm64e dyld cache of macOS 27.3 (VirtualMac2,1 SystemOS, 4187 units, 7.2 GB),
+run on the PC under qemu (RAYON_NUM_THREADS=1, about 15 min, ~4.6 GB RAM): **EXIT 0**. About 30 million one-word PAC rewrites
+(autda, blraa, retab, pacia...), 11.8 million auth rebases rewritten to plain, LSE/FP16 through trampolines (1.3 MB + 3.4 MB of 48 MB free).
+Only **~500 sites are left** "not proven code" (braa/retab/lse...): xnuhost's software SIGILL emulation (`non-pac-emu`) covers them.
+In short, the macOS userland itself is **not** the blocker on the A53/A73. Full report: `sebbe/reports/a64-plan-macos-27.3.txt`.
+Next: the real `a64 lower --out` (writes a ~7 GB copy to L:) and `a64 verify`.
