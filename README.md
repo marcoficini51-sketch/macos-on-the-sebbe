@@ -69,3 +69,16 @@ Rule: every flash or destructive action on the tablet needs the user's explicit 
   **Not flashed yet:** this needs the user's OK, after the unbrick.
 - **macOS guest**: Apple catalog (mesu) -> `UniversalMac_27.3_26C62_Restore.ipsw` (macOS 27.3). It is the same generation as the
   iOS 27 that OneiOS runs (XNU 12377): the best case for reusing kernel and lowering. Download: `L:\S23U\sebbe-macos-work\ipsw\`.
+
+## Progress (2026-12-16, evening)
+
+- `sebbe/fbdisplay`: display helper for mtkfb. The tablet has no DRM_MEDIATEK, only `CONFIG_MTK_FB`, so xnuhost runs
+  `--display shm` and this helper speaks its xhd protocol and copies the flushed rects to `/dev/graphics/fb0`. Self-check
+  `test.py` (fake xnuhost + memfd, under qemu-aarch64): OK.
+- `xnuhost --selftest` under `qemu-aarch64 -cpu cortex-a53` (same CPU class as the tablet): PAC emulation active, exec memfd OK.
+  It only lacks seccomp (qemu-user) and `vm.max_map_count` (not root): the tablet has `SECCOMP_FILTER=y`, and init raises max_map_count.
+- `sebbe/tools/oneios-tool.sh`: the Android oneios-tool runs on the PC with qemu + bionic taken from the tablet's `system_a.img`.
+- macOS 27.3 (26C62): VirtualMac2,1 kernelcache = `xnu-13432.61.2 RELEASE_ARM64_VMAPPLE` (same branch as iOS 27). It uses
+  **AppleVirtIO + AppleParavirtGPU**, the paravirtual devices that best match xnuhost's virtio-mmio ones.
+  Kext list: `sebbe/vma2-kexts-27.3.txt`. Kernel profile draft: `kernel/unixnu/profiles/os/macos-27.3-26C62/`.
+  The macOS system lives in the SystemOS cryptex `141-78703-088.dmg.aea` + `141-78788-086.dmg.aea` (AEA, keys from Apple's server via `ipsw fw aea`).
