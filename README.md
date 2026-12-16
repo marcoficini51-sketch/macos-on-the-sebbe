@@ -46,7 +46,7 @@ IOMobileFramebuffer + AGX Metal: they need a fake framebuffer service (OneiOS al
 ## Steps
 
 1. [ ] Unbrick + backup check (mtkclient, PreLoader mode). Never write nvram/nvdata/otp/seccfg/protect/proinfo.
-2. [ ] Build a minimal ramdisk (busybox) on slot B: show a console on fb0 and read evdev touch. **Flash only with the user's OK.**
+2. [~] Build a minimal ramdisk (busybox) on slot B: show a console on fb0 and read evdev touch. **Flash only with the user's OK.**
 3. [ ] Run the OneiOS iOS 16.5 iPhone10,3 guest (already in hand) under xnuhost on the tablet: this proves the engine on MT8788.
 4. [ ] Build XNU with the vmapple/macOS config for xnuhost.
 5. [ ] Download the VirtualMac2,1 IPSW, extract and lower it; start with single-user mode (`-s`) to get launchd + shell.
@@ -54,3 +54,18 @@ IOMobileFramebuffer + AGX Metal: they need a fake framebuffer service (OneiOS al
 7. [ ] Tuning: RAM (zram on the host), CPU frequency (1417 MHz OPP), virtual keyboard.
 
 Rule: every flash or destructive action on the tablet needs the user's explicit OK first.
+
+## Progress (2026-12-16)
+
+- **xnuhost needs no Android**: `bin/xnuhost` in runtime 0.1.89 is a static binary (NDK, no bionic linker). It runs under
+  `qemu-aarch64` on the PC (`--help` OK). It drives the screen through DRM KMS (`/dev/dri/card0`) and reads touch from `/dev/input/event*`.
+  On this GPU it reports itself as `mali-proprietary -> 2D only`, as expected.
+- **Stock kernel config** (from the Android 12 vendor kernel): no DEVTMPFS/FHANDLE/USER_NS/SYSVIPC/USERFAULTFD; it has FB, EVDEV, ZRAM, MEMFD, SECCOMP, CGROUPS.
+- **PID 1**: `sebbe/init/init.c` (static, about 650 KB). It mounts proc/sys/tmpfs, creates `/dev` nodes from `/sys/dev/{char,block}` (instead of devtmpfs),
+  mounts `userdata` (ext4 or f2fs) on `/data` and execs `/data/macos/bin/xnuhost --mode takeover --display drm --gpu 2d`.
+  On any failure it reboots straight to fastboot (`reboot(RESTART2,"bootloader")`). Build: `sh sebbe/init/build.sh` (WSL, aarch64-linux-gnu-gcc).
+- **How the ramdisk goes in**: Android 12 loads the vendor_boot ramdisk first, then the init_boot one; the later cpio wins, so our `/init`
+  goes in **init_boot_b** (a v4 header with only the ramdisk), while slot B keeps the stock kernel/vendor_boot (+ avbtool hash footer, recipe in the iOS port).
+  **Not flashed yet:** this needs the user's OK, after the unbrick.
+- **macOS guest**: Apple catalog (mesu) -> `UniversalMac_27.3_26C62_Restore.ipsw` (macOS 27.3). It is the same generation as the
+  iOS 27 that OneiOS runs (XNU 12377): the best case for reusing kernel and lowering. Download: `L:\S23U\sebbe-macos-work\ipsw\`.
