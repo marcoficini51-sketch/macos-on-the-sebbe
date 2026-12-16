@@ -124,3 +124,13 @@ readable without mount: it holds `/System/Library/CoreServices/{Finder,Dock,logi
 format (raw APFS = `os.img` / `systemos.img`, docs/image-format.md).
 
 - `a64 verify` interrupted: it needs >9 GB of RAM (both caches in memory) and C: is full (Windows pagefile). Rerun it when C: has room.
+
+### XNU kernel build on this PC (2026-12-16 23:30): toolchain OK, compile blocked
+
+Clone with LF endings in WSL (`~/macos-on-the-sebbe`: a Windows checkout has CRLF and `bash^M` fails). Prepared: `STAGE=prepare kernel/build-linux.sh` **OK**
+(cctools/ld64/mig toolchain, native x86 oneios-tool, XNU tree). Packages added to WSL: swiftlang (libdispatch), libblocksruntime-dev, tcsh,
+bubblewrap, libbsd-dev, rustup (rustc 1.100, apt's 1.93 is too old), clang-23 (apt.llvm.org; `PATH=/usr/lib/llvm-23/bin:...`).
+`HOSTED_OUT=sebbe kernel/build-hosted.sh` **stops** in `scripts/build-firehose.sh`: it compiles `firehose_buffer.c` with `ARCH=arm64`
+(the clang wrapper then adds no `-fptrauth-*`), but the headers see `ptrauth_calls` and use the fallback `ptrauth_string_discriminator`
+-> "statement expression not allowed at file scope" in `sys/ucred.h:164` (`cr_label`). To investigate (upstream's ARCH or flags);
+meanwhile the hosted iOS kernel of the S23U release can be reused for the first test on the tablet.
