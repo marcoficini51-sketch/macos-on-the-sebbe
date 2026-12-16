@@ -91,3 +91,17 @@ Rule: every flash or destructive action on the tablet needs the user's explicit 
 - **Userdata problem**: Android 12 has *metadata encryption* (dm-default-key), so the raw userdata may not mount
   (init then returns to fastboot, no damage). Solution to decide with the user: reformat `userdata` as ext4 for macOS
   (erases Android's data) or use another large partition. **Nothing is done without the OK.**
+
+### Risk checked: does the iOS XNU run macOS binaries?
+
+`bsd/kern/mach_loader.c` (xnu-12377.121.6, the same tag OneiOS builds) **does not reject** `LC_BUILD_VERSION platform=1 (macOS)`
+on arm64: it only records `ip_platform`. So the barrier is not the Mach-O loader. It is (a) AMFI/codesigning (OneiOS hosted already
+handles it for iOS), (b) what macOS daemons ask the kernel and IOKit for (`IOPlatformExpertDevice`/IOPlatformUUID, `hw.*`/`kern.osproductversion`
+sysctls, macOS commpage), to be covered by the VMAPPLE profile or by stubs in the hosted kernel.
+
+### macOS image extraction (without mount, without WSL /tmp)
+
+- `ipsw fw aea` decrypts the AEA dmgs (keys from Apple's server) into `L:\S23U\sebbe-macos-work\dmg\`.
+- `oneios-tool image apfs-ls/apfs-copy` (via `sebbe/tools/oneios-tool.sh`) reads APFS without apfs-fuse.
+- SystemOS cryptex (`141-78703-088`, 2.9 GB): dyld cache `dyld_shared_cache_arm64e` + about 40 subcaches (about 3.5 GB).
+- **Warning**: `ipsw extract` without TMPDIR writes the dmgs into WSL's /tmp (vhdx on C:): always use `TMPDIR=/mnt/l/...`.
