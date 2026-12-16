@@ -1,0 +1,51 @@
+| What | Count |
+|---|---:|
+| left for the kernel: lse uses x30 | 55 |
+| left, not proven code: braa | 220 |
+| left, not proven code: braaz | 25 |
+| left, not proven code: ldraa | 9 |
+| left, not proven code: lse | 86 |
+| left, not proven code: pacga | 1 |
+| left, not proven code: pacib | 1 |
+| left, not proven code: retab | 100 |
+| left, not proven code: stlur | 1 |
+| left, not proven code: stlurh | 3 |
+| objc cache bucket: imp 0 is a miss | 144 |
+| one-word autda | 6157855 |
+| one-word autdb | 36440 |
+| one-word autdza | 29701 |
+| one-word autia | 22356 |
+| one-word autib | 14412 |
+| one-word autiza | 851 |
+| one-word blraa | 7798155 |
+| one-word blraaz | 282302 |
+| one-word blrab | 424 |
+| one-word braa | 1368624 |
+| one-word braaz | 20558 |
+| one-word brab | 302 |
+| one-word brabz | 2 |
+| one-word ldapr | 199783 |
+| one-word ldraa | 21 |
+| one-word mrs-dit | 97 |
+| one-word msr-dit-imm | 107 |
+| one-word pacda | 3177862 |
+| one-word pacdb | 589636 |
+| one-word pacdza | 185 |
+| one-word pacga | 767 |
+| one-word pacia | 3440831 |
+| one-word pacib | 5170 |
+| one-word paciza | 1111753 |
+| one-word pacizb | 2 |
+| one-word retab | 6916348 |
+| one-word sb | 7 |
+| one-word xpacd | 1853874 |
+| one-word xpaci | 37457 |
+| LSE sites: bl to a shared trampoline | 722668 |
+| LSE sites: b to a stub that saves x30 | 214950 |
+| LSE sites: no free space in reach (left for the kernel) | 0 |
+| trampolines placed / unique LSE words | 25151 / 7738 |
+| bytes used: trampolines + stubs | 1297556 + 3439200 |
+| free r-x bytes offered (zero runs of 64 bytes or more outside sections, plus dead images) | 48289360 |
+| FP16 fcmp/fcmpe/fmov-imm sites through a trampoline (counted in the LSE rows above) / left for the kernel | 6065 / 0 |
+| slide info v5 auth rebases rewritten to plain | 11807706 |
+| FIPS HMAC resealed | /usr/lib/system/libcorecrypto.dylib |

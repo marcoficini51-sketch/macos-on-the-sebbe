@@ -114,3 +114,11 @@ run on the PC under qemu (RAYON_NUM_THREADS=1, about 15 min, ~4.6 GB RAM): **EXI
 Only **~500 sites are left** "not proven code" (braa/retab/lse...): xnuhost's software SIGILL emulation (`non-pac-emu`) covers them.
 In short, the macOS userland itself is **not** the blocker on the A53/A73. Full report: `sebbe/reports/a64-plan-macos-27.3.txt`.
 Next: the real `a64 lower --out` (writes a ~7 GB copy to L:) and `a64 verify`.
+
+### macOS 27.3 cache lowered (2026-12-16 22:15)
+
+`a64 lower --page-shift 12` (4 KiB kernel) **done, EXIT 0** in about 40 min under qemu: 33 million edits, 25,151 LSE trampolines,
+11.8 million rebases, libcorecrypto FIPS HMAC resealed, signatures rebuilt. Output: `L:\S23U\sebbe-macos-work\lowered\` (7 GB).
+Report: `sebbe/reports/a64-lower-macos-27.3.txt`. The OS volume (`141-78788-086`, 14.4 GB, raw APFS `NXSB`) is decrypted and
+readable without mount: it holds `/System/Library/CoreServices/{Finder,Dock,loginwindow}.app`. Both images are already in the OneiOS image
+format (raw APFS = `os.img` / `systemos.img`, docs/image-format.md).
