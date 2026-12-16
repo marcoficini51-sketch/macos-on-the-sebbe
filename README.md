@@ -82,3 +82,12 @@ Rule: every flash or destructive action on the tablet needs the user's explicit 
   **AppleVirtIO + AppleParavirtGPU**, the paravirtual devices that best match xnuhost's virtio-mmio ones.
   Kext list: `sebbe/vma2-kexts-27.3.txt`. Kernel profile draft: `kernel/unixnu/profiles/os/macos-27.3-26C62/`.
   The macOS system lives in the SystemOS cryptex `141-78703-088.dmg.aea` + `141-78788-086.dmg.aea` (AEA, keys from Apple's server via `ipsw fw aea`).
+
+### Boot image for slot B (ready, NOT flashed)
+
+- The SEBBE uses **boot header v2** (kernel 24.4 MB + ramdisk + dtb in `boot`); `init_boot`/`vendor_boot` are empty.
+  `sebbe/init/pack_boot.py` takes the stock `boot_a.bin`, swaps the ramdisk for ours (310 KB instead of 11.5 MB),
+  checks itself, then gets `avbtool add_hash_footer` (64 MiB, testkey). Output: `L:\S23U\sebbe-macos-work\boot_b-macos.img`.
+- **Userdata problem**: Android 12 has *metadata encryption* (dm-default-key), so the raw userdata may not mount
+  (init then returns to fastboot, no damage). Solution to decide with the user: reformat `userdata` as ext4 for macOS
+  (erases Android's data) or use another large partition. **Nothing is done without the OK.**
