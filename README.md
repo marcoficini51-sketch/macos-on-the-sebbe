@@ -134,3 +134,15 @@ bubblewrap, libbsd-dev, rustup (rustc 1.100, apt's 1.93 is too old), clang-23 (a
 (the clang wrapper then adds no `-fptrauth-*`), but the headers see `ptrauth_calls` and use the fallback `ptrauth_string_discriminator`
 -> "statement expression not allowed at file scope" in `sys/ucred.h:164` (`cr_label`). To investigate (upstream's ARCH or flags);
 meanwhile the hosted iOS kernel of the S23U release can be reused for the first test on the tablet.
+
+### The hosted XNU kernel now builds on this PC (2026-12-17 00:08)
+
+`out/kernel/current-hosted-sebbe/xnu.macho` (25,457,160 bytes, iOS 27.2.1 profile, 254 s with JOBS=6). Copy: `L:\S23U\sebbe-macos-work\xnu.macho`.
+Recipe (WSL Ubuntu 26.04, clone with LF in `~/macos-on-the-sebbe`):
+1. Packages: swiftlang, libblocksruntime-dev, tcsh, bubblewrap, libbsd-dev, uuid-dev, clang-23 (apt.llvm.org), rustup (rustc >= 1.95).
+2. `sh scripts/setup/get-references.sh` (NativeHidInput and the other references).
+3. **clang 23 is required**: clang 21 does not define `__PTRAUTH_INTRINSICS__` even with `-fptrauth-intrinsics` -> hundreds of
+   "statement expression not allowed at file scope" errors. The driver passes `CROSS_CLANG=<toolchain>/llvm/bin/clang` (symlink to
+   `/usr/bin/clang`): point it at `clang-23`/`clang++-23`.
+4. `UNIXNU_XNU_ARCH=arm64e HOSTED_OUT=sebbe JOBS=6 kernel/build-hosted.sh`.
+Note: this kernel links corecrypto-2023 (not releasable, for local use only). Next: the same build with the macOS profile (`macos-27.3-26C62`).
