@@ -146,3 +146,16 @@ Recipe (WSL Ubuntu 26.04, clone with LF in `~/macos-on-the-sebbe`):
    `/usr/bin/clang`): point it at `clang-23`/`clang++-23`.
 4. `UNIXNU_XNU_ARCH=arm64e HOSTED_OUT=sebbe JOBS=6 kernel/build-hosted.sh`.
 Note: this kernel links corecrypto-2023 (not releasable, for local use only). Next: the same build with the macOS profile (`macos-27.3-26C62`).
+
+### Can the iOS-flavoured hosted kernel run macOS userland? (2026-12-17 night)
+
+Read in the XNU 12377 tree (`bsd/kern`, `osfmk`: 139 files with `XNU_TARGET_OS_OSX`). What matters to macOS userland:
+- **dyld shared cache**: dyld opens and maps it itself (`shared_region_map_and_slide_2_np`); the kernel does not fix the
+  path. On macOS `vm_shared_region.c` differs only in policy (one slid cache on desktop, power-source notification).
+- **Mach-O**: `mach_loader.c` accepts platform 1 (macOS). The macOS-only blocks there handle x86/Rosetta and mixed page sizes,
+  which are not used on the tablet.
+- **kern.osproductversion** is written by launchd from SystemVersion.plist, not compiled into the kernel.
+- What remains macOS-only and likely needed: the `kern_exec.c` blocks (task policy, `posix_spawn` attributes for apps),
+  `post_sys_powersource`, and the IOKit/sysctl tree macOS daemons query (IOPlatformExpertDevice, IOPMrootDomain properties).
+Plan: first test macOS launchd -> WindowServer on the **iOS-profile** hosted kernel that already builds (no VMAPPLE port),
+and fix what fails there; the MacOSX/VMAPPLE configuration only if a missing macOS-only block blocks the boot.
