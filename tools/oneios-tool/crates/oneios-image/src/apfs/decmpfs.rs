@@ -57,24 +57,52 @@ fn lzfse_into(src: &[u8], out: &mut Vec<u8>, dec: &mut Option<lzfse_rust::LzfseD
     Ok(())
 }
 
-/// A bare LZVN payload, as one `bvxn` block of an LZFSE stream.
+/// A bare LZVN payload (decmpfs kinds 7 and 8), decoded here: lzfse_rust refuses Apple's chunks ("bad payload overflow").
 fn lzvn_into(
     src: &[u8],
     want: usize,
     out: &mut Vec<u8>,
-    dec: &mut Option<lzfse_rust::LzfseDecoder>,
-    stream: &mut Vec<u8>,
+    _dec: &mut Option<lzfse_rust::LzfseDecoder>,
+    _stream: &mut Vec<u8>,
 ) -> Result<(), String> {
-    stream.clear();
-    stream.reserve(src.len() + 16);
-    stream.extend_from_slice(b"bvxn");
-    stream.extend_from_slice(&(want as u32).to_le_bytes());
-    stream.extend_from_slice(&(src.len() as u32).to_le_bytes());
-    stream.extend_from_slice(src);
-    stream.extend_from_slice(b"bvx$");
-    dec.get_or_insert_with(lzfse_rust::LzfseDecoder::default)
-        .decode_bytes(stream, out)
-        .map_err(|e| format!("LZVN: {e}"))?;
+    let base = out.len();
+    let end = base + want;
+    let (mut i, mut d) = (0usize, 0usize);
+    let at = |i: usize| src.get(i).copied().map(usize::from).ok_or_else(|| "LZVN: payload ends early".to_string());
+    loop {
+        let b = at(i)?;
+        let (lit, mat, len);
+        match b {
+            0x06 => break,
+            0x0e | 0x16 => { i += 1; continue; }
+            0xe0 => { lit = at(i + 1)? + 16; mat = 0; len = 2; }
+            0xe1..=0xef => { lit = b & 0x0f; mat = 0; len = 1; }
+            0xf0 => { lit = 0; mat = at(i + 1)? + 16; len = 2; }
+            0xf1..=0xff => { lit = 0; mat = b & 0x0f; len = 1; }
+            0xa0..=0xbf => {
+                let (b1, b2) = (at(i + 1)?, at(i + 2)?);
+                lit = (b >> 3) & 3; mat = (((b & 7) << 2) | (b1 & 3)) + 3; d = (b1 >> 2) | (b2 << 6); len = 3;
+            }
+            0x70..=0x7f | 0xd0..=0xdf => return Err(format!("LZVN: undefined opcode {b:#04x}")),
+            _ if b & 7 == 6 => {
+                if b < 0x40 { return Err(format!("LZVN: undefined opcode {b:#04x}")); }
+                lit = b >> 6; mat = ((b >> 3) & 7) + 3; len = 1;
+            }
+            _ if b & 7 == 7 => {
+                lit = b >> 6; mat = ((b >> 3) & 7) + 3; d = at(i + 1)? | (at(i + 2)? << 8); len = 3;
+            }
+            _ => { lit = b >> 6; mat = ((b >> 3) & 7) + 3; d = ((b & 7) << 8) | at(i + 1)?; len = 2; }
+        }
+        i += len;
+        let lits = src.get(i..i + lit).ok_or("LZVN: literals past the payload")?;
+        if out.len() + lit + mat > end { return Err("LZVN: output past the plain size".into()); }
+        out.extend_from_slice(lits);
+        i += lit;
+        if mat > 0 {
+            if d == 0 || d > out.len() - base { return Err(format!("LZVN: distance {d} before the start")); }
+            for _ in 0..mat { let c = out[out.len() - d]; out.push(c); }
+        }
+    }
     Ok(())
 }
 
@@ -497,5 +525,17 @@ mod tests {
         let text = describe(&attr4, Some(&copy));
         assert!(text.starts_with("kind 4, plain 65636 bytes, attribute 16 bytes, fork "), "{text}");
         assert!(text.contains(", header data 0x100 map 0x"), "{text}");
+    }
+}
+
+#[cfg(test)]
+mod lzvn_tests {
+    #[test]
+    fn literals_and_overlapping_match() {
+        // 3 literals "abc" via sml_l, then match len 6 dist 3 via lrg_d (L=0, M=6 -> (6-3)<<3|7 = 0x1f), then eos
+        let src = [0xe3, b'a', b'b', b'c', 0x1f, 3, 0, 0x06, 0, 0, 0, 0, 0, 0, 0];
+        let mut out = Vec::new();
+        super::lzvn_into(&src, 9, &mut out, &mut None, &mut Vec::new()).unwrap();
+        assert_eq!(out, b"abcabcabc");
     }
 }
