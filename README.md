@@ -159,3 +159,15 @@ Read in the XNU 12377 tree (`bsd/kern`, `osfmk`: 139 files with `XNU_TARGET_OS_O
   `post_sys_powersource`, and the IOKit/sysctl tree macOS daemons query (IOPlatformExpertDevice, IOPMrootDomain properties).
 Plan: first test macOS launchd -> WindowServer on the **iOS-profile** hosted kernel that already builds (no VMAPPLE port),
 and fix what fails there; the MacOSX/VMAPPLE configuration only if a missing macOS-only block blocks the boot.
+
+### macOS-profile kernel build: first try (2026-12-17 night)
+
+Profile `macos-27.3-26C62` completed: configs, patch series and Apple sources copied from the iOS 27.2.1 profile, `kernelcache_sha256`
+pinned (`96d4d0ca...771c3c`), AMFI `early_security_init` found and pinned at `0xfffffe0008644e78` (`sebbe/tools/amfi-wrapper.py`
+reads AMFI's symtab from the VirtualMac kernelcache: same 8-instruction wrapper as iOS). `ONEIOS_OS_PROFILE=macos-27.3-26C62
+HOSTED_OUT=sebbemac kernel/build-hosted.sh` stops at the board archives: `oneios-tool kernel gen aes` wants
+`IOAESAccelerator-26C62-v54.json`, the per-build class records that `oneios-tool prelink classes` reads from a kernelcache plus a
+prelink report. The archives after it (display = IOMobileFramebufferLegacy, gpu = IOAcceleratorES/AGX, hid, net) subclass
+**iPhone** classes; VirtualMac2,1 has none of the display/AGX ones (it has AppleParavirtGPU, AppleVirtIO). So a macOS-profile
+kernel needs new board archives, not new records: a multi-day port. **Decision:** the first macOS boot attempt uses the iOS-profile
+hosted kernel (which builds) with macOS userland (analysis above); the macOS profile stays as groundwork.
