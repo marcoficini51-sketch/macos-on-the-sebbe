@@ -170,7 +170,7 @@ fn host_device() {
     assert!(std::ptr::eq(host_find("GALAXY-S23").unwrap(), &t[11]) && host_find("pixel").is_none());
     assert_eq!(
         host_names(),
-        "galaxy-s24-ultra, galaxy-s25-ultra, galaxy-s25, galaxy-s25-plus, galaxy-s26-ultra, galaxy-s26, galaxy-s26-exynos, galaxy-a56, galaxy-a55, xiaomi-mi-a3, galaxy-flip6, galaxy-s23, galaxy-s22-plus, galaxy-a35, galaxy-s23-plus, galaxy-s23-ultra, galaxy-flip5, galaxy-flip7, galaxy-fold5, galaxy-fold6, galaxy-fold7"
+        "galaxy-s24-ultra, galaxy-s25-ultra, galaxy-s25, galaxy-s25-plus, galaxy-s26-ultra, galaxy-s26, galaxy-s26-exynos, galaxy-a56, galaxy-a55, xiaomi-mi-a3, galaxy-flip6, galaxy-s23, galaxy-s22-plus, galaxy-a35, galaxy-s23-plus, galaxy-s23-ultra, galaxy-flip5, galaxy-flip7, galaxy-fold5, galaxy-fold6, galaxy-fold7, sebbe-mt8788"
     );
     for (model, dev, soc, want) in [
         ("SM-S916B", "dm2q", "SM8550", "galaxy-s23-plus"),
@@ -337,6 +337,9 @@ fn host_device() {
     assert!(got == "galaxy-s24-ultra" && why.contains("compatible qcom,pineapple-mtp,qcom,pineapple"), "{why}");
     tmp.put("dt-root/proc/device-tree/compatible", b"qcom,pineapple-mtp\0");
     assert_eq!(detect(&p, &root).0, "unknown");
+    // The SEBBE tablet booted by sebbe/init: no properties at all, only the MediaTek device tree.
+    tmp.put("dt-root/proc/device-tree/compatible", b"mediatek,MT8788\0mediatek,mt6771\0");
+    assert_eq!(detect(&p, &root).0, "sebbe-mt8788");
     // build.prop's form too; a file that cannot be read is an error, not an unknown phone.
     let p = tmp.put("build.prop", "# build\nro.product.model=SM-A566B\nro.soc.model=s5e8855\n");
     assert_eq!(detect(&p, &empty).0, "galaxy-a56");

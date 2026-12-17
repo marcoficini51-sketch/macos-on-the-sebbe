@@ -86,7 +86,7 @@ const NONE: &[&str] = &[];
 //     here. Marks as in docs/s25.md: [F] read from the source named, [I] inferred, [U] unknown until a phone shows it.
 // Match strings: the model prefixes and codenames are the phone gates' (scripts/port/verify-host.sh, docs/a56-oneos-fork.md);
 // a SoC or platform match alone means "this SoC's entry" (the S24 and S24+ on SM8650 get the S24 Ultra's: pen=auto finds no pen there).
-static TABLE: [HostDevice; 21] = [
+static TABLE: [HostDevice; 22] = [
     // The home device. [F] SM-S928*, e3q, SM8650 (verify-host.sh, the OneOS fork's gate); platform pineapple [F] (the
     // stock device tree, qcom/pineapple-v2.dts, docs/hardware.md). Defaults: pen=auto, encoder=auto (below).
     // The model prefix takes every S24 Ultra model number (docs/hardware.md 7h, "The S24 Ultra's models"; the record
@@ -826,6 +826,27 @@ static TABLE: [HostDevice; 21] = [
             "ram-session-reserve=2048M",
         ],
         env: &["ONEIOS_CPU_FAST_FIRST=1", "ONEIOS_CPU_PIN_CORE_CTL=1"],
+        takeover: false,
+    },
+    // SEBBE S23 tablet (MediaTek MT8788 = MT6771; macOS on the sebbe, sebbe/README). [F] 4x A53 + 4x A73, ARMv8.0
+    // (no PAC/LSE/RCpc: non-pac-emu), 4 GB RAM, Mali-G72 (no 3D path: gpu=2d), vendor 4.19 kernel with mtkfb only
+    // (no DRM: display=shm + sebbe/fbdisplay). Booted by sebbe/init without Android, so no ro.* properties: matched by
+    // the device tree's compatible "mediatek,mt6771". [U] panel geometry (fbdisplay reads it from fb0), touch, sensors.
+    HostDevice {
+        name: "sebbe-mt8788",
+        label: "SEBBE S23 tablet (MT8788)",
+        models: &["SEBBE"], // [I] ro.product.model of its Android; never read here (no properties)
+        devices: NONE,
+        socs: &["MT8788", "MT6771"],
+        platforms: &["mt6771"],
+        config: &[
+            "gpu=2d",
+            "hw-backend=treble",
+            "hw-backend-fallback=1",
+            "ram-gpu-reserve=0",
+            "ram-session-reserve=512M",
+        ],
+        env: NONE,
         takeover: false,
     },
 ];
