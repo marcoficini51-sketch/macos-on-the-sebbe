@@ -1,0 +1,161 @@
+# OneiOS build profile: macOS 27.3 (26C62) for VirtualMac2,1 (vma2macosap), for "macOS on the sebbe".
+# Generated 2026-12-17 by sebbe-macos-work/tmp/mkprof.py from the downloaded IPSW: member sizes/CRC-32 from its ZIP
+# directory, component -> member and digests from BuildManifest.plist identity "Customer Erase Install (IPSW)" of vma2macosap.
+schema = 1
+
+[os]
+name = "macos-27.3-26C62-VirtualMac2,1"
+version = "27.3"
+build = "26C62"
+device = "VirtualMac2,1"
+board = "vma2macosap"
+platform = "vma2"
+chip_id = 0xFE00
+board_id = 0x20
+arch = "arm64e"
+
+[ipsw]
+url = "https://updates.cdn-apple.com/2026FallFCS/4686dae0-e307-41d0-91de-505318423d84/UniversalMac_27.3_26C62_Restore.ipsw"
+size = 25967679363
+sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+variant = "Customer Erase Install (IPSW)"
+need_gib = 64
+
+[[member]]
+role = "os"
+component = "OS"
+path = "141-78788-086.dmg.aea"
+size = 11274289152
+crc32 = "82b9829b"
+aea = true
+buildmanifest_digest = "fd985b6c79adab558e8f88937a706eb5d14dd73374092bea7c63214ddf3e476bdd745e00be3e9900a1626c8120dd6b6e"
+
+[[member]]
+role = "systemos"
+component = "Cryptex1,SystemOS"
+path = "141-78703-088.dmg.aea"
+size = 2483027968
+crc32 = "19aa9b24"
+aea = true
+buildmanifest_digest = "134b752140b4adc1a0dedc92202932b6ebf7cf7d3fed1502bccdc5d562a1a70328e820edf4ad930048681b9ac0f20517"
+
+[[member]]
+role = "app"
+component = "Cryptex1,AppOS"
+path = "141-78526-089.dmg"
+size = 54525952
+crc32 = "7ff29e97"
+sha384 = "faabe1f93d1a1b9c4ff544940d55c10358f6c89c7ab9d0c39b8bd9c931a3b0075aabc8f8a2657d5c2e5d843d4af50f9c"
+
+[[member]]
+role = "trust-static"
+component = "StaticTrustCache"
+path = "Firmware/141-78788-086.dmg.aea.trustcache"
+size = 445897
+crc32 = "47b66681"
+sha384 = "fc605ac637fea9e74ad60e98eb8e80e632e57bbdae249ab1d2c949f14a68dfc4c5dc838c506df2496881c4bab1b6935d"
+
+[[member]]
+role = "trust-system"
+component = "Cryptex1,SystemTrustCache"
+path = "Firmware/141-78703-088.dmg.aea.trustcache"
+size = 3503
+crc32 = "91a46c52"
+sha384 = "4324f43c1c9fc2df61e7e179df571f63f13a98ca6eb59ebda034e3151377da24ae4b20fa0069a3670fecc2446c8dcead"
+
+[[member]]
+role = "trust-app"
+component = "Cryptex1,AppTrustCache"
+path = "Firmware/141-78526-089.dmg.trustcache"
+size = 2135
+crc32 = "e99d4701"
+sha384 = "b40b9fce40211c1ceccf77e911d33269130b77d3866f6e7622c3141f7a1db657ba71a1551ab02468d1503a6217ac3a10"
+
+[[member]]
+role = "roothash-os"
+component = "SystemVolume"
+path = "Firmware/141-78788-086.dmg.aea.root_hash"
+size = 229
+crc32 = "cfb1405e"
+sha384 = "2000d86921b3f37157ffd108eeec83a289e47de3095cdafefcb6fc18badc7984e05d0cb3dfd988d5e240927ae9e381f9"
+
+[[member]]
+role = "roothash-system"
+component = "Cryptex1,SystemVolume"
+path = "Firmware/141-78703-088.dmg.aea.root_hash"
+size = 229
+crc32 = "91b4817a"
+sha384 = "3be05dcbbe3550105e92d74883820a0bb701bdbf8080029e84c8f72e5b92586614a9eb69cceed5f5b0a4a385e307d82b"
+
+[[member]]
+role = "roothash-app"
+component = "Cryptex1,AppVolume"
+path = "Firmware/141-78526-089.dmg.root_hash"
+size = 229
+crc32 = "38d0f339"
+sha384 = "348fcecc03d40825fc0bfdc0c2feee1310059893fe448f79de4f17417385118ee896f975dd9aff515e0ed511d5ef8205"
+
+[[member]]
+role = "kernelcache"
+component = "KernelCache"
+path = "kernelcache.release.vma2"
+size = 23326024
+crc32 = "691f3e4d"
+sha384 = "68f83a874083c100485b05d3ca72608ffb1281325efcb044937ee04b68f350a977d9ed6f731d805182a8503d47d8d487"
+
+[[member]]
+role = "devicetree"
+component = "DeviceTree"
+path = "Firmware/all_flash/DeviceTree.vma2macosap.im4p"
+size = 6597
+crc32 = "fb991f65"
+sha384 = "db47be9bb390ab76b04c445d9134fd5e6545ee37a0ec38422bef53a93b440698983e9c11e860b3e981a4cb52c43951d4"
+
+[[member]]
+role = "buildmanifest"
+path = "BuildManifest.plist"
+size = 36512381
+crc32 = "770431ae"
+sha256 = "3b4eb8111d79281024be86734bc0c92b6dffd9a7145017507db318837be50a50"
+
+[[member]]
+role = "restore"
+path = "Restore.plist"
+size = 26467
+crc32 = "4bb9f265"
+sha256 = "a6d5d5bed515d1037f5da160c7c6bc26f703940f91215404379fc3dfe1012e3b"
+
+[image]
+format = 1
+id = "macos-27.3-26C62-VirtualMac2-1"
+# where the OneOS fork unpacks the set on the phone (oneos/interface.md, section 3)
+stage = "/data/macos/image"
+archive = "macOS-on-the-sebbe_27.3_26C62.tar.zst"
+# bytes per entry of an image's hash list (NAME.hashes)
+chunk = 1048576
+seed = "data.seed"
+# the kernel collection the kernel build makes (out/kernel/24B156/kernel.kc); it holds Apple's kexts, so it
+# travels in the image set and not in the runtime package
+kernel = "kernel.kc"
+
+[image.files]
+os = "os.img"
+systemos = "systemos.img"
+app = "app.img"
+trust-static = "trust/static.trustcache"
+trust-system = "trust/system.trustcache"
+trust-app = "trust/app.trustcache"
+roothash-os = "trust/os.root_hash"
+roothash-system = "trust/system.root_hash"
+roothash-app = "trust/app.root_hash"
+
+[data]
+# The Data volume the guest makes from the seed on its first start. The kernel mounts Data by this UUID.
+volume_uuid = "FB8BA685-FCF2-4528-8EA2-BDCFD1105A71"
+volume_name = "Data"
+# size of the sparse Data store the runtime creates beside the image, in GiB
+store_gib = 16
+# the folder of the OS volume the seed starts from
+source = "System/Library/Templates/Data/private/var"  # macOS: the System volume's private/ is empty (firmlinked to Data); the installer seeds Data from this template
+# time of every seed file the build adds or rewrites: the build's release time (2026-11-09T18:28:03Z)
+epoch = 1794248883

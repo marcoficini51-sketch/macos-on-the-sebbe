@@ -123,7 +123,7 @@ Report: `sebbe/reports/a64-lower-macos-27.3.txt`. The OS volume (`141-78788-086`
 readable without mount: it holds `/System/Library/CoreServices/{Finder,Dock,loginwindow}.app`. Both images are already in the OneiOS image
 format (raw APFS = `os.img` / `systemos.img`, docs/image-format.md).
 
-- `a64 verify` interrupted: it needs >9 GB of RAM (both caches in memory) and C: is full (Windows pagefile). Rerun it when C: has room.
+- `a64 verify` **passed** (2026-12-17, ~75 min under qemu): "Problems: none", 1,761,096 signature pages match, 0 mismatched, 0 slide auth entries left, 31,067,370 slide entries same target and chain.
 
 ### XNU kernel build on this PC (2026-12-16 23:30): toolchain OK, compile blocked
 
@@ -171,3 +171,14 @@ prelink report. The archives after it (display = IOMobileFramebufferLegacy, gpu 
 **iPhone** classes; VirtualMac2,1 has none of the display/AGX ones (it has AppleParavirtGPU, AppleVirtIO). So a macOS-profile
 kernel needs new board archives, not new records: a multi-day port. **Decision:** the first macOS boot attempt uses the iOS-profile
 hosted kernel (which builds) with macOS userland (analysis above); the macOS profile stays as groundwork.
+
+### Image profile for macOS (2026-12-17 night)
+
+`profiles/macos-27.3-VirtualMac2,1.toml`, generated from the downloaded IPSW (BuildManifest identity vma2macosap, "Customer Erase
+Install"; ZIP directory sizes/CRC-32): OS `141-78788-086.dmg.aea`, SystemOS `141-78703-088.dmg.aea`, AppOS `141-78526-089.dmg`,
+trust caches, root hashes, `kernelcache.release.vma2`, `DeviceTree.vma2macosap.im4p`. `oneios-tool image profile` accepts it.
+**Layout difference found:** macOS's System volume ("Macintosh HD", role system, 4 KiB blocks) has an *empty* `/private`; `/etc`,
+`/var`, `/tmp` and `/Users`, `/Applications`, `/Library` live on the Data volume through firmlinks, which the installer seeds from
+`/System/Library/Templates/Data`. The Data seed therefore starts from `System/Library/Templates/Data/private/var`; `/private/etc`
+(passwd, master.passwd, hosts, ...) and the other firmlinked folders still need to reach the guest. Next: seed the whole template
+as Data and teach the booter macOS's firmlinks (`/usr/share/firmlinks`), or overlay them. Not tried yet.
