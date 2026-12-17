@@ -24,6 +24,20 @@ build = "26C62"
 device_class = "vma2"
 fetch = ["KernelCache", "DeviceTree", "StaticTrustCache", "Cryptex1,SystemTrustCache"]
 
+
+[kernel.prelink]
+tool = "kits/XnuPrelink/emit_prelink.py"
+kernel = "build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/mach.development.bcm2837.unstripped.noctf"
+slide = "-0x1000000"
+# The decoded kernelcache.release.VirtualMac2,1 of UniversalMac 27.3 26C62 (82,149,376 bytes; xnu-13432.61.2
+# RELEASE_ARM64_VMAPPLE), as `ipsw extract --kernel` wrote it to sebbe-macos-work/kc (2026-12-16).
+kernelcache_sha256 = "96d4d0ca6f528aebf92d6ed4cd6c0abce454d044f85d0c89cb117187ff771c3c"
+# early_security_init [F] (2026-12-17, sebbe-macos-work/tmp/amfi.py over this kernelcache's AMFI symtab):
+#   com.apple.driver.AppleMobileFileIntegrity=0xfffffe0008644e78, the eight-instruction wrapper
+#   (bti c; pacibsp; stp; mov x29; bl __ZL35_initializeAppleMobileFileIntegrityv @0xfffffe0008644248; mov w0,#0; ldp; retab),
+#   the same shape as the iOS kernelcaches'. __realmain is 0xfffffe000ad6b548.
+# TO PIN: abi/original-classes.json, regression_policy (after the first prelink).
+extra_args = ["--fileset-reference", "build/xnu/fileset-reference/mach.release.bcm2837.unstripped.noctf", "--allow-missing"]
 roots = ["com.apple.driver.AppleVirtIO", "com.apple.iokit.AppleVirtIOStorage", "com.apple.driver.AppleVirtualPlatform",
   "com.apple.driver.AppleParavirtGPUIOGPUFamily", "com.apple.iokit.AppleParavirtIOSurface", "com.apple.filesystems.apfs",
   "com.apple.driver.AppleMobileFileIntegrity", "com.apple.kext.CoreTrust", "com.apple.security.sandbox",
